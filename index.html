@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>যাচাই (Jachai) - আঞ্চলিক তথ্য যাচাই প্ল্যাটফর্ম</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6f9; color: #333; }
+        header { background-color: #2c3e50; color: white; padding: 15px; text-align: center; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .user-points { background-color: #27ae60; padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+        .container { max-width: 600px; margin: 20px auto; padding: 10px; }
+        .post-box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .post-box textarea, .post-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .post-box button { background-color: #2980b9; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; }
+        .feed-title { font-size: 18px; margin-bottom: 10px; color: #555; font-weight: bold; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: #7f8c8d; }
+        .location-tag { background-color: #e67e22; color: white; padding: 2px 6px; border-radius: 3px; }
+        .card-body { font-size: 16px; line-height: 1.5; margin-bottom: 15px; }
+        .card-actions { display: flex; gap: 10px; }
+        .btn-action { flex: 1; padding: 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-verify { background-color: #d4edda; color: #155724; }
+        .btn-fake { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>যাচাই (Jachai) ✔️</h1>
+        <div class="user-points">আমার পয়েন্ট: <span id="points-count">০</span></div>
+    </header>
+    <div class="container">
+        <div class="post-box">
+            <h3 style="margin-bottom: 10px; font-size: 16px;">আপনার এলাকার কোন তথ্যটি যাচাই করতে চান?</h3>
+            <input type="text" id="post-location" placeholder="আপনার এলাকা বা জেলার নাম লিখুন">
+            <textarea id="post-text" rows="3" placeholder="খবর বা প্রশ্নটি এখানে লিখুন..."></textarea>
+            <button onclick="createPost()">পোস্ট করুন</button>
+        </div>
+        <div class="feed-title">সাম্প্রতিক জিজ্ঞাসা ও যাচাই</div>
+        <div id="news-feed">
+            <div class="card">
+                <div class="card-header"><span>পোস্ট করেছেন: রাফি</span><span class="location-tag">উত্তরা, ঢাকা</span></div>
+                <div class="card-body">মিরপুর ১০ নম্বরে কি এখন জ্যাম আছে? কেউ একটু জানাবেন?</div>
+                <div class="card-actions">
+                    <button class="btn-action btn-verify" onclick="vote(this, true)">✔️ সত্যি (<span class="v-count">২</span>)</button>
+                    <button class="btn-action btn-fake" onclick="vote(this, false)">❌ ভুয়া (<span class="f-count">০</span>)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let userPoints = 0;
+        function createPost() {
+            const location = document.getElementById('post-location').value.trim();
+            const text = document.getElementById('post-text').value.trim();
+            if (location === "" || text === "") { alert("দয়া করে এলাকা এবং প্রশ্নটি লিখুন!"); return; }
+            const feed = document.getElementById('news-feed');
+            const newCard = document.createElement('div');
+            newCard.className = 'card';
+            newCard.innerHTML = `<div class="card-header"><span>পোস্ট করেছেন: অতিথি</span><span class="location-tag">${location}</span></div><div class="card-body">${text}</div><div class="card-actions"><button class="btn-action btn-verify" onclick="vote(this, true)">✔️ সত্যি (<span class="v-count">0</span>)</button><button class="btn-action btn-fake" onclick="vote(this, false)">❌ ভুয়া (<span class="f-count">0</span>)</button></div>`;
+            feed.insertBefore(newCard, feed.firstChild);
+            document.getElementById('post-location').value = "";
+            document.getElementById('post-text').value = "";
+        }
+        function vote(button, isTrue) {
+            let countSpan = isTrue ? button.querySelector('.v-count') : button.querySelector('.f-count');
+            countSpan.innerText = parseInt(countSpan.innerText) + 1;
+            userPoints += 5;
+            document.getElementById('points-count').innerText = userPoints;
+            alert("তথ্য যাচাইয়ের জন্য ধন্যবাদ! আপনি ৫ পয়েন্ট পেয়েছেন।");
+            button.parentElement.querySelectorAll('.btn-action').forEach(btn => btn.disabled = true);
+        }
+    </script>
+</body>
+</html>
